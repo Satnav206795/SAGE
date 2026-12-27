@@ -10,7 +10,6 @@ class TokenEmbedding(nn.Module):
     def forward(self, tokens: torch.Tensor) -> torch.Tensor:
         return self.embedding(tokens)
 
-
 # Encodes position of each word
 class PositionalEmbedding(nn.Module):
     def __init__(self, max_sequence_length: int, embedding_dimensions: int):
@@ -22,14 +21,15 @@ class PositionalEmbedding(nn.Module):
 
 # Final Layer - Just adds the 2 Sub-Layers together
 class Embedding(nn.Module):
-    def __init__(self, vocab_size: int, max_sequence_length: int, embedding_dimensions: int):
+    def __init__(self, **kwargs):
         super().__init__()
-        self.tokenEmbedding = TokenEmbedding(vocab_size, embedding_dimensions)
-        self.positionalEmbedding = PositionalEmbedding(max_sequence_length, embedding_dimensions)
+        self.tokenEmbedding = TokenEmbedding(kwargs["vocab_size"], kwargs["embedding_dimensions"])
+        self.positionalEmbedding = PositionalEmbedding(kwargs["max_sequence_length"], kwargs["embedding_dimensions"])
 
-    def forward(self, tokens):
-
+    def forward(self, tokens: torch.Tensor) -> torch.Tensor:
         tokenEmbedding = self.tokenEmbedding(tokens)
-        positionalEmbedding = self.positionalEmbedding(torch.arange(tokens.shape[1]))
+
+        positions = torch.arange(tokens.shape[1], device=tokens.device)
+        positionalEmbedding = self.positionalEmbedding(positions)
 
         return tokenEmbedding + positionalEmbedding

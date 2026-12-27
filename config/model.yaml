@@ -1,0 +1,5 @@
+# Model Settings
+
+embedding_dimensions: 256
+vocab_size: 8000
+max_sequence_length: 512
