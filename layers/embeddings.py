@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+from ..models.params import ModelParameters
 
 # Encodes Meanings of each indivdual word
 class TokenEmbedding(nn.Module):
@@ -21,10 +22,10 @@ class PositionalEmbedding(nn.Module):
 
 # Final Layer - Just adds the 2 Sub-Layers together
 class Embedding(nn.Module):
-    def __init__(self, **kwargs):
+    def __init__(self, params: ModelParameters):
         super().__init__()
-        self.tokenEmbedding = TokenEmbedding(kwargs["vocab_size"], kwargs["embedding_dimensions"])
-        self.positionalEmbedding = PositionalEmbedding(kwargs["max_sequence_length"], kwargs["embedding_dimensions"])
+        self.tokenEmbedding = TokenEmbedding(params.vocab_size, params.embedding_dimensions)
+        self.positionalEmbedding = PositionalEmbedding(params.max_sequence_length, params.embedding_dimensions)
 
     def forward(self, tokens: torch.Tensor) -> torch.Tensor:
         tokenEmbedding = self.tokenEmbedding(tokens)

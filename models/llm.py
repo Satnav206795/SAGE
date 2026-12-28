@@ -1,23 +1,14 @@
 import torch.nn as nn
+from .params import ModelParameters
 
 class LLM(nn.Module):
-    def __init__(self, *modules):
+    def __init__(self, model_params: ModelParameters, modules: nn.ModuleList):
         super().__init__()
 
         self.layers = nn.ModuleList()
 
-        def unpack(items):
-            for item in items:
-                if isinstance(item, (list, tuple)):
-                    yield from unpack(item)
-                else:
-                    yield item
-
-        for module in unpack(modules):
-            if isinstance(module, nn.Module):
-                self.layers.append(module)
-            else:
-                self.layers.append(module())
+        for module in modules:
+            self.layers.append(module(model_params))
 
     def forward(self, input):
         for layer in self.layers:

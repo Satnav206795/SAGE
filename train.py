@@ -1,13 +1,11 @@
 import torch
-from layers.embeddings import Embedding
+from .layers.embeddings import Embedding
+from .models.llm import LLM
+from .models.params import ModelParameters
+from pathlib import Path
 
-embedding = Embedding(8000, 256, 256)
+MODEL_CONFIG_PATH = "config/model.yaml"
 
-tokens = torch.tensor([
-    [12, 45, 67],
-    [8, 21, 90]
-])
+params = ModelParameters.from_yaml(Path(MODEL_CONFIG_PATH).resolve())
 
-output = embedding(tokens)
-
-print(output.shape)
+print(params) 
