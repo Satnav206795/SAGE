@@ -7,6 +7,7 @@ class ModelParameters:
     embedding_dimensions: int
     vocab_size: int
     max_sequence_length: int
+    heads: int
 
     @classmethod
     def from_yaml(cls, file_path: str | Path):
