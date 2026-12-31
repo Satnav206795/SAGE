@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from .linear_trandformation import LinearTransformation
+from .linear_transformation import LinearTransformation
 from ..models.params import ModelParameters
 
 class LMHead(nn.Module):

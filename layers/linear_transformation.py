@@ -9,7 +9,9 @@ class LinearTransformation(nn.Module):
         self.output_dimensions = output_dimensions
 
         #Matricies
-        self.w = nn.Parameter(torch.randn(output_dimensions, input_dimensions))
+        self.w = nn.Parameter(torch.empty(output_dimensions, input_dimensions))
+        nn.init.xavier_uniform_(self.w)
+
         self.b = nn.Parameter(torch.zeros(output_dimensions))
 
 

@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from ..models.params import ModelParameters
-from .linear_trandformation import LinearTransformation
+from .linear_transformation import LinearTransformation
 
 class SelfAttention(nn.Module):
     def __init__(self, embedding_dimensions: int, head_dimensions: int):
