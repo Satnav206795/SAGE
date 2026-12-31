@@ -9,6 +9,7 @@ class ModelParameters:
     max_sequence_length: int
     heads: int
     feed_forward_dimensions: int
+    eps: float
 
     @classmethod
     def from_yaml(cls, file_path: str | Path):

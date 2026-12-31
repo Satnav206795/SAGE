@@ -9,3 +9,6 @@ heads: 4
 
 #Feed Forward
 feed_forward_dimensions: 1024
+
+#Normalisation
+eps: 0.00001

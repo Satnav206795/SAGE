@@ -15,5 +15,5 @@ class LinearTransformation(nn.Module):
 
     def forward(self, input: torch.Tensor) -> torch.Tensor:
 
-        output = input @ self.w.T + self.b
+        output = input @ self.w.T + self.b #Changed from custom implementaion as it was slow with 3 nested python loops
         return output

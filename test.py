@@ -1,7 +1,8 @@
 import torch
 from .layers.embeddings import Embedding
-from .layers.multi_head_attention import SelfAttention, MultiHeadAttention
+from .layers.multi_head_attention import MultiHeadAttention
 from .models.llm import LLM
+from .layers.normalisation import Normalisation
 from .layers.feed_forward import FeedForward
 from .models.params import ModelParameters
 from pathlib import Path
@@ -65,6 +66,40 @@ feed_forward_output.sum().backward()
 
 print("Gradients:", any(p.grad is not None for p in feed_forward.parameters()))
 
+
+# Normalisation
+print("\n--- Normalisation ---")
+
+normalisation = Normalisation(params).to(device)
+
+random_input = torch.randn(
+    3,
+    params.embedding_dimensions,
+    device=device
+)
+
+normalisation_output = normalisation(random_input)
+
+print("Output:", normalisation_output.shape, normalisation_output.device)
+
+# Check output shape
+assert normalisation_output.shape == random_input.shape
+
+# Check gradients
+normalisation_output.sum().backward()
+
+print(
+    "Gamma gradients:",
+    normalisation.gamma.grad is not None
+)
+
+print(
+    "Beta gradients:",
+    normalisation.beta.grad is not None
+)
+
+assert normalisation.gamma.grad is not None
+assert normalisation.beta.grad is not None
 
 torch.cuda.synchronize()
 
