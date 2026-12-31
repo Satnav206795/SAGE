@@ -13,6 +13,4 @@ class LMHead(nn.Module):
 
         logits = self.linear(input)
 
-        probabilities = torch.softmax(logits, dim=-1)
-
-        return probabilities
+        return logits
