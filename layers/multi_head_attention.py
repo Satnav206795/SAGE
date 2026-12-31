@@ -58,13 +58,19 @@ class MultiHeadAttention(nn.Module):
     def forward(self, input: torch.Tensor) -> torch.Tensor:
 
         
+        batch_outputs = []
 
-        outputs = []
+        for batch in range(input.shape[0]):
+            sequence = input[batch]
 
-        for i in range(self.num_heads):
-            outputs.append(self.heads[i](input))
+            heads_outputs = []
 
-        output = torch.cat(outputs, dim=-1)
-        output = self.output_transformation(output)
+            for i in range(self.num_heads):
+                heads_outputs.append(self.heads[i](sequence))
 
-        return output
+            output = torch.cat(heads_outputs, dim=-1)
+            output = self.output_transformation(output)
+
+            batch_outputs.append(output)
+
+        return torch.stack(batch_outputs, dim=0)

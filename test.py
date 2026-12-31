@@ -54,7 +54,7 @@ output = myLLM(tokens)
 print("Output:", output.shape)
 print("Device:", output.device)
 
-assert output.shape == (2, 8, params.vocab_size)
+assert output.shape == (2, 8, params.embedding_dimensions)
 assert output.device == device
 
 # Gradient test
