@@ -1,12 +1,22 @@
+#Torch
 import torch
+import torch.nn as nn
+
+#Model
+from .models.llm import LLM
+from .models.transformer import TransformerBlock
+from .models.params import ModelParameters
+
+#Layers
 from .layers.embeddings import Embedding
 from .layers.multi_head_attention import MultiHeadAttention
-from .models.llm import LLM
 from .layers.normalisation import Normalisation
 from .layers.feed_forward import FeedForward
-from .models.params import ModelParameters
+
+#Other
 from pathlib import Path
 
+#Setup
 MODEL_CONFIG_PATH = "config/model.yaml"
 
 params = ModelParameters.from_yaml(Path(MODEL_CONFIG_PATH).resolve())
@@ -21,86 +31,38 @@ device = torch.device("cuda:0")
 print("GPU:", torch.cuda.get_device_name(0))
 
 
-# Embedding
-print("\n--- Embedding ---")
-
-embedding = Embedding(params).to(device)
-
-tokens = torch.tensor([[12, 45, 78]], dtype=torch.long, device=device)
-
-embedded = embedding(tokens)
-
-print("Output:", embedded.shape, embedded.device)
-
-embedded.sum().backward()
-
-print("Gradients:", any(p.grad is not None for p in embedding.parameters()))
+#Testing
+myTBlock = TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward])
+myLLM = LLM(params, [Embedding, *[myTBlock for _ in range(2)], Normalisation])
 
 
-# Multi-Head Attention
-print("\n--- Multi-Head Attention ---")
+# LLM
+print("\n--- LLM ---")
 
-multi_head_attention = MultiHeadAttention(params).to(device)
+myLLM = myLLM.to(device)
 
-attention_output = multi_head_attention(embedded.detach()[0])
-
-print("Output:", attention_output.shape, attention_output.device)
-
-attention_output.sum().backward()
-
-print("Gradients:", any(p.grad is not None for p in multi_head_attention.parameters()))
-
-
-# FeedForward
-print("\n--- FeedForward ---")
-
-feed_forward = FeedForward(params).to(device)
-
-random_input = torch.randn(3, params.embedding_dimensions, device=device)
-
-feed_forward_output = feed_forward(random_input)
-
-print("Output:", feed_forward_output.shape, feed_forward_output.device)
-
-feed_forward_output.sum().backward()
-
-print("Gradients:", any(p.grad is not None for p in feed_forward.parameters()))
-
-
-# Normalisation
-print("\n--- Normalisation ---")
-
-normalisation = Normalisation(params).to(device)
-
-random_input = torch.randn(
-    3,
-    params.embedding_dimensions,
+tokens = torch.randint(
+    0,
+    params.vocab_size,
+    (2, 8),
+    dtype=torch.long,
     device=device
 )
 
-normalisation_output = normalisation(random_input)
+output = myLLM(tokens)
 
-print("Output:", normalisation_output.shape, normalisation_output.device)
+print("Output:", output.shape)
+print("Device:", output.device)
 
-# Check output shape
-assert normalisation_output.shape == random_input.shape
+assert output.shape == (2, 8, params.vocab_size)
+assert output.device == device
 
-# Check gradients
-normalisation_output.sum().backward()
-
-print(
-    "Gamma gradients:",
-    normalisation.gamma.grad is not None
-)
+# Gradient test
+output.sum().backward()
 
 print(
-    "Beta gradients:",
-    normalisation.beta.grad is not None
+    "Gradients:",
+    all(p.grad is not None for p in myLLM.parameters())
 )
 
-assert normalisation.gamma.grad is not None
-assert normalisation.beta.grad is not None
-
-torch.cuda.synchronize()
-
-print("\nGPU tests completed successfully!")
+print("LLM test passed!")
