@@ -21,27 +21,20 @@ class SelfAttention(nn.Module):
         keys = self.key(input)
         values = self.value(input)
 
-        scores = torch.zeros(input.shape[0], input.shape[0], device=input.device)
-
-        for i in range(input.shape[0]): #For each query
-            for j in range(input.shape[0]): #For each key
-                scores[i][j] = torch.dot(querys[i], keys[j])
+        scores = querys @ keys.transpose(-2, -1)
 
         scores /= self.square_root_embedding_dims #Scale
 
-        # Causal masking
-        for i in range(input.shape[0]):
-            for j in range(i + 1, input.shape[0]):
-                scores[i][j] = float("-inf")
+        mask = torch.triu(
+            torch.ones(scores.shape, device=input.device, dtype=torch.bool),
+            diagonal=1
+        )
+
+        scores = scores.masked_fill(mask, float("-inf"))
 
         attention_w = torch.softmax(scores, dim=-1)
 
-        output = torch.zeros(input.shape[0], self.head_dimensions, device=input.device)
-
-        for token in range(input.shape[0]):
-            for i in range(input.shape[0]):
-                for j in range(self.head_dimensions):
-                    output[token][j] += attention_w[token][i] * values[i][j] # token = query/output token, i = value token (attention column), j = embedding dimension
+        output = attention_w @ values
 
         return output
 
