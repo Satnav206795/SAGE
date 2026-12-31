@@ -38,6 +38,14 @@ myLLM = LLM(params, [Embedding, *[TransformerBlock(params, [Normalisation, Multi
 
 myLLM = myLLM.to(device)
 
+# Weight tying
+myLLM.layers[-1].linear.w = myLLM.layers[0].tokenEmbedding.embedding.weight
+
+print(
+    myLLM.layers[-1].linear.w is
+    myLLM.layers[0].tokenEmbedding.embedding.weight
+)
+
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
 encoded = tokenizer(input("Prompt:  "), return_tensors="pt")
