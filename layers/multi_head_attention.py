@@ -29,6 +29,11 @@ class SelfAttention(nn.Module):
 
         scores /= self.square_root_embedding_dims #Scale
 
+        # Causal masking
+        for i in range(input.shape[0]):
+            for j in range(i + 1, input.shape[0]):
+                scores[i][j] = float("-inf")
+
         attention_w = torch.softmax(scores, dim=-1)
 
         output = torch.zeros(input.shape[0], self.head_dimensions, device=input.device)
