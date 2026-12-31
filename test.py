@@ -12,6 +12,7 @@ from .layers.embeddings import Embedding
 from .layers.multi_head_attention import MultiHeadAttention
 from .layers.normalisation import Normalisation
 from .layers.feed_forward import FeedForward
+from .layers.lm_head import LMHead
 
 #Other
 from pathlib import Path
@@ -32,9 +33,7 @@ print("GPU:", torch.cuda.get_device_name(0))
 
 
 #Testing
-myTBlock = TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward])
-myLLM = LLM(params, [Embedding, *[myTBlock for _ in range(params.num_transformer_blocks)], Normalisation])
-
+myLLM = LLM(params, [Embedding, *[TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward]) for _ in range(params.num_transformer_blocks)], Normalisation, LMHead])
 
 # LLM
 print("\n--- LLM ---")
@@ -54,7 +53,12 @@ output = myLLM(tokens)
 print("Output:", output.shape)
 print("Device:", output.device)
 
-assert output.shape == (2, 8, params.embedding_dimensions)
+assert output.shape == (2, 8, params.vocab_size)
+assert torch.allclose(
+    output.sum(dim=-1),
+    torch.ones(2, 8, device=device),
+    atol=1e-5
+)
 assert output.device == device
 
 # Gradient test
