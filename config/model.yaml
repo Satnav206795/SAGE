@@ -1,15 +1,15 @@
 # Model Settings
 
-num_transformer_blocks: 2
-embedding_dimensions: 256
+num_transformer_blocks: 24
+embedding_dimensions: 512
 vocab_size: 50257
-max_sequence_length: 512
+max_sequence_length: 2048
 
 #Multi Head Attention
 heads: 4
 
 #Feed Forward
-feed_forward_dimensions: 1024
+feed_forward_dimensions: 2048
 
 #Normalisation
 eps: 0.00001
