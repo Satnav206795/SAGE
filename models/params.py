@@ -10,6 +10,7 @@ class ModelParameters:
     heads: int
     feed_forward_dimensions: int
     eps: float
+    num_transformer_blocks: int
 
     @classmethod
     def from_yaml(cls, file_path: str | Path):

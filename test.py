@@ -33,7 +33,7 @@ print("GPU:", torch.cuda.get_device_name(0))
 
 #Testing
 myTBlock = TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward])
-myLLM = LLM(params, [Embedding, *[myTBlock for _ in range(2)], Normalisation])
+myLLM = LLM(params, [Embedding, *[myTBlock for _ in range(params.num_transformer_blocks)], Normalisation])
 
 
 # LLM
