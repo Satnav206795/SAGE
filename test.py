@@ -40,14 +40,15 @@ myLLM = myLLM.to(device)
 
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
-encoded = tokenizer("The cat sat and", return_tensors="pt")
+encoded = tokenizer(input("Prompt:  "), return_tensors="pt")
 tokens = encoded["input_ids"].to(device)
 
-output = myLLM(tokens)
+generated_tokens = tokens.clone()
+x = int(input("Cycles?:  "))
 
-predicted_token = output[:, -1, :].argmax(dim=-1)
-print("Predicted next token:", tokenizer.decode(predicted_token[0]))
+for _ in range(x):
+    output = myLLM(generated_tokens)
+    next_token = output[:, -1, :].argmax(dim=-1, keepdim=True)
+    generated_tokens = torch.cat((generated_tokens, next_token), dim=1)
 
-print("Input:", tokenizer.decode(tokens[0]))
-print("Input shape:", tokens.shape)
-print("Output shape:", output.shape)
+print("Generated:", tokenizer.decode(generated_tokens[0]))
