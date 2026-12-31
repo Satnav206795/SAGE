@@ -2,7 +2,7 @@
 
 num_transformer_blocks: 2
 embedding_dimensions: 256
-vocab_size: 8000
+vocab_size: 50257
 max_sequence_length: 512
 
 #Multi Head Attention

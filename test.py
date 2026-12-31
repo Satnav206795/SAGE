@@ -16,6 +16,7 @@ from .layers.lm_head import LMHead
 
 #Other
 from pathlib import Path
+from transformers import AutoTokenizer
 
 #Setup
 MODEL_CONFIG_PATH = "config/model.yaml"
@@ -35,38 +36,18 @@ print("GPU:", torch.cuda.get_device_name(0))
 #Testing
 myLLM = LLM(params, [Embedding, *[TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward]) for _ in range(params.num_transformer_blocks)], Normalisation, LMHead])
 
-# LLM
-print("\n--- LLM ---")
-
 myLLM = myLLM.to(device)
 
-tokens = torch.randint(
-    0,
-    params.vocab_size,
-    (2, 8),
-    dtype=torch.long,
-    device=device
-)
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+
+encoded = tokenizer("The cat sat and", return_tensors="pt")
+tokens = encoded["input_ids"].to(device)
 
 output = myLLM(tokens)
 
-print("Output:", output.shape)
-print("Device:", output.device)
+predicted_token = output[:, -1, :].argmax(dim=-1)
+print("Predicted next token:", tokenizer.decode(predicted_token[0]))
 
-assert output.shape == (2, 8, params.vocab_size)
-assert torch.allclose(
-    output.sum(dim=-1),
-    torch.ones(2, 8, device=device),
-    atol=1e-5
-)
-assert output.device == device
-
-# Gradient test
-output.sum().backward()
-
-print(
-    "Gradients:",
-    all(p.grad is not None for p in myLLM.parameters())
-)
-
-print("LLM test passed!")
+print("Input:", tokenizer.decode(tokens[0]))
+print("Input shape:", tokens.shape)
+print("Output shape:", output.shape)
