@@ -8,6 +8,7 @@ class ModelParameters:
     vocab_size: int
     max_sequence_length: int
     heads: int
+    feed_forward_dimensions: int
 
     @classmethod
     def from_yaml(cls, file_path: str | Path):

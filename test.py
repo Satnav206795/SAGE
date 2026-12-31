@@ -2,6 +2,7 @@ import torch
 from .layers.embeddings import Embedding
 from .layers.multi_head_attention import SelfAttention, MultiHeadAttention
 from .models.llm import LLM
+from .layers.feed_forward import FeedForward
 from .models.params import ModelParameters
 from pathlib import Path
 
@@ -11,44 +12,60 @@ params = ModelParameters.from_yaml(Path(MODEL_CONFIG_PATH).resolve())
 
 print(params)
 
-# Embedding
-embedding = Embedding(params)
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA unavailable")
 
-tokens = torch.tensor([[12, 45, 78]], dtype=torch.long)
+device = torch.device("cuda:0")
+
+print("GPU:", torch.cuda.get_device_name(0))
+
+
+# Embedding
+print("\n--- Embedding ---")
+
+embedding = Embedding(params).to(device)
+
+tokens = torch.tensor([[12, 45, 78]], dtype=torch.long, device=device)
 
 embedded = embedding(tokens)
-print("\nEmbedding shape:", embedded.shape)
+
+print("Output:", embedded.shape, embedded.device)
+
+embedded.sum().backward()
+
+print("Gradients:", any(p.grad is not None for p in embedding.parameters()))
 
 
-# Single-head attention
-self_attention = SelfAttention(
-    params.embedding_dimensions,
-    params.embedding_dimensions // params.heads
-)
+# Multi-Head Attention
+print("\n--- Multi-Head Attention ---")
 
-attention_output = self_attention(embedded[0])
-print("Single-head attention output shape:", attention_output.shape)
+multi_head_attention = MultiHeadAttention(params).to(device)
 
+attention_output = multi_head_attention(embedded.detach()[0])
 
-# Multi-head attention
-multi_head_attention = MultiHeadAttention(params)
+print("Output:", attention_output.shape, attention_output.device)
 
-multi_head_output = multi_head_attention(embedded[0])
-print("Multi-head attention output shape:", multi_head_output.shape)
+attention_output.sum().backward()
+
+print("Gradients:", any(p.grad is not None for p in multi_head_attention.parameters()))
 
 
-# Gradient test
-loss = multi_head_output.sum()
-loss.backward()
+# FeedForward
+print("\n--- FeedForward ---")
 
-print("\nGradient tests:")
+feed_forward = FeedForward(params).to(device)
 
-for i, head in enumerate(multi_head_attention.heads):
-    print(f"\nHead {i + 1}:")
-    print("Query:", head.query.w.grad is not None)
-    print("Key:", head.key.w.grad is not None)
-    print("Value:", head.value.w.grad is not None)
+random_input = torch.randn(3, params.embedding_dimensions, device=device)
 
-print("\nFinal transformation:")
-print("Weights:", multi_head_attention.output_transformation.w.grad is not None)
-print("Bias:", multi_head_attention.output_transformation.b.grad is not None)
+feed_forward_output = feed_forward(random_input)
+
+print("Output:", feed_forward_output.shape, feed_forward_output.device)
+
+feed_forward_output.sum().backward()
+
+print("Gradients:", any(p.grad is not None for p in feed_forward.parameters()))
+
+
+torch.cuda.synchronize()
+
+print("\nGPU tests completed successfully!")

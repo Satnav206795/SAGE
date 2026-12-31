@@ -1,32 +1,7 @@
 import torch
 import torch.nn as nn
 from ..models.params import ModelParameters
-
-class LinearTransformation(nn.Module):
-    def __init__(self, input_dimensions: int, output_dimensions: int):
-        super().__init__()
-
-        self.input_dimensions = input_dimensions
-        self.output_dimensions = output_dimensions
-
-        #Matricies
-        self.w = nn.Parameter(torch.randn(output_dimensions, input_dimensions))
-        self.b = nn.Parameter(torch.zeros(output_dimensions))
-
-
-    def forward(self, input: torch.Tensor) -> torch.Tensor:
-
-        output = torch.zeros(input.shape[0], self.output_dimensions, device=input.device)
-
-        for token in range(input.shape[0]):
-            for i in range(self.output_dimensions):
-                for j in range(self.input_dimensions):
-                    output[token][i] += input[token][j] * self.w[i][j]  # Row, Column
-
-                output[token][i] += self.b[i]
-
-        return output
-
+from .linear_trandformation import LinearTransformation
 
 class SelfAttention(nn.Module):
     def __init__(self, embedding_dimensions: int, head_dimensions: int):

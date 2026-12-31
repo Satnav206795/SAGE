@@ -4,4 +4,8 @@ embedding_dimensions: 256
 vocab_size: 8000
 max_sequence_length: 512
 
+#Multi Head Attention
 heads: 4
+
+#Feed Forward
+feed_forward_dimensions: 1024
