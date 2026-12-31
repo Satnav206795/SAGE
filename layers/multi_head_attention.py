@@ -26,7 +26,7 @@ class SelfAttention(nn.Module):
         scores /= self.square_root_embedding_dims #Scale
 
         mask = torch.triu(
-            torch.ones(scores.shape, device=input.device, dtype=torch.bool),
+            torch.ones(scores.shape[-2:], device=input.device, dtype=torch.bool),
             diagonal=1
         )
 
@@ -55,20 +55,12 @@ class MultiHeadAttention(nn.Module):
 
     def forward(self, input: torch.Tensor) -> torch.Tensor:
 
-        
-        batch_outputs = []
+        heads_outputs = []
 
-        for batch in range(input.shape[0]):
-            sequence = input[batch]
+        for i in range(self.num_heads):
+            heads_outputs.append(self.heads[i](input))
 
-            heads_outputs = []
+        output = torch.cat(heads_outputs, dim=-1)
+        output = self.output_transformation(output)
 
-            for i in range(self.num_heads):
-                heads_outputs.append(self.heads[i](sequence))
-
-            output = torch.cat(heads_outputs, dim=-1)
-            output = self.output_transformation(output)
-
-            batch_outputs.append(output)
-
-        return torch.stack(batch_outputs, dim=0)
+        return output
