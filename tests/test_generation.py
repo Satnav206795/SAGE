@@ -3,16 +3,16 @@ import torch
 import torch.nn as nn
 
 #Model
-from .models.llm import LLM
-from .models.transformer import TransformerBlock
-from .models.params import ModelParameters
+from ..models.llm import LLM
+from ..models.transformer import TransformerBlock
+from ..models.params import ModelParameters
 
 #Layers
-from .layers.embeddings import Embedding
-from .layers.multi_head_attention import MultiHeadAttention
-from .layers.normalisation import Normalisation
-from .layers.feed_forward import FeedForward
-from .layers.lm_head import LMHead
+from ..layers.embeddings import Embedding
+from ..layers.multi_head_attention import MultiHeadAttention
+from ..layers.normalisation import Normalisation
+from ..layers.feed_forward import FeedForward
+from ..layers.lm_head import LMHead
 
 #Other
 from pathlib import Path

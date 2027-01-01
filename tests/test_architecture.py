@@ -81,9 +81,3 @@ model.layers[-1].linear.w = model.layers[0].tokenEmbedding.embedding.weight
 
 assert model.layers[-1].linear.w is model.layers[0].tokenEmbedding.embedding.weight
 print("Weight tying test passed!")
-
-total_parameters = sum(
-    p.numel() for p in model.parameters() if p.requires_grad
-)
-
-print(f"Trainable parameters: {total_parameters:,}")
