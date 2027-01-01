@@ -23,15 +23,10 @@ MODEL_CONFIG_PATH = "config/model.yaml"
 
 params = ModelParameters.from_yaml(Path(MODEL_CONFIG_PATH).resolve())
 
-print(params)
-
 if not torch.cuda.is_available():
     raise RuntimeError("CUDA unavailable")
 
 device = torch.device("cuda:0")
-
-print("GPU:", torch.cuda.get_device_name(0))
-
 
 #Testing
 myLLM = LLM(params, [Embedding, *[TransformerBlock(params, [Normalisation, MultiHeadAttention, Normalisation, FeedForward], [(0,1),(2,3)]) for _ in range(params.num_transformer_blocks)], Normalisation, LMHead])
@@ -41,18 +36,13 @@ myLLM = myLLM.to(device)
 # Weight tying
 myLLM.layers[-1].linear.w = myLLM.layers[0].tokenEmbedding.embedding.weight
 
-print(
-    myLLM.layers[-1].linear.w is
-    myLLM.layers[0].tokenEmbedding.embedding.weight
-)
-
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
 encoded = tokenizer(input("Prompt:  "), return_tensors="pt")
 tokens = encoded["input_ids"].to(device)
 
 generated_tokens = tokens.clone()
-x = int(input("Cycles?:  "))
+x = int(input("Cycles:  "))
 
 myLLM.eval()
 
