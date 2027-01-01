@@ -36,6 +36,9 @@ myLLM = myLLM.to(device)
 # Weight tying
 myLLM.layers[-1].linear.w = myLLM.layers[0].tokenEmbedding.embedding.weight
 
+embedding_weights = myLLM.layers[0].tokenEmbedding.embedding.weight
+
+
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
 encoded = tokenizer(input("Prompt:  "), return_tensors="pt")
@@ -50,6 +53,7 @@ with torch.inference_mode():
     for _ in range(x):
         output = myLLM(generated_tokens)
         next_token = output[:, -1, :].argmax(dim=-1, keepdim=True)
+        print("Predicted token ID:", next_token.item())
         generated_tokens = torch.cat((generated_tokens, next_token), dim=1)
 
 print("Generated:", tokenizer.decode(generated_tokens[0]))

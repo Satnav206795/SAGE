@@ -7,6 +7,7 @@ class TokenEmbedding(nn.Module):
     def __init__(self, vocab_size: int, embedding_dimensions: int):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, embedding_dimensions)
+        nn.init.normal_(self.embedding.weight, mean=0.0, std=0.02)
 
     def forward(self, tokens: torch.Tensor) -> torch.Tensor:
         return self.embedding(tokens)
@@ -16,6 +17,7 @@ class PositionalEmbedding(nn.Module):
     def __init__(self, max_sequence_length: int, embedding_dimensions: int):
         super().__init__()
         self.embedding = nn.Embedding(max_sequence_length, embedding_dimensions)
+        nn.init.normal_(self.embedding.weight, mean=0.0, std=0.02)
 
     def forward(self, positions: torch.Tensor) -> torch.Tensor:
         return self.embedding(positions)
