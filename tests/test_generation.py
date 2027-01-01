@@ -54,9 +54,12 @@ tokens = encoded["input_ids"].to(device)
 generated_tokens = tokens.clone()
 x = int(input("Cycles?:  "))
 
-for _ in range(x):
-    output = myLLM(generated_tokens)
-    next_token = output[:, -1, :].argmax(dim=-1, keepdim=True)
-    generated_tokens = torch.cat((generated_tokens, next_token), dim=1)
+myLLM.eval()
+
+with torch.inference_mode():
+    for _ in range(x):
+        output = myLLM(generated_tokens)
+        next_token = output[:, -1, :].argmax(dim=-1, keepdim=True)
+        generated_tokens = torch.cat((generated_tokens, next_token), dim=1)
 
 print("Generated:", tokenizer.decode(generated_tokens[0]))
